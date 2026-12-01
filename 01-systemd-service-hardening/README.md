@@ -156,6 +156,8 @@ systemd[1]: Started devops-api.service - DevOps Lab Node.js API Service.
 node[15088]: devops-api listening on [http://0.0.0.0:8000](http://0.0.0.0:8000) (pid=15088)
 ```
 </details>
+
+
 ---
 
 ## Step 5: Security Hardening (`systemd` Drop-In Override)

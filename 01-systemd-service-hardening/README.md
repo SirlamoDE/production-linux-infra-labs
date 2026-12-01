@@ -135,21 +135,27 @@ curl -i http://127.0.0.1:8000/healthz
 curl -sS http://127.0.0.1:8000/healthz | jq .
 ```
 
-### Self-Healing Crash Test (SIGKILL)
-Simulate an unexpected process crash (`SIGKILL`) and confirm `systemd` automatically respawns/recovers the service with a new PID:
-
-Verify that systemd automatically recovers from an ungraceful process termination:
+### Self-Healing Crash Test (`SIGKILL`)
+Simulate an unexpected process crash (`SIGKILL`) and confirm `systemd` automatically recovers the service with a new PID:
 
 ```bash
 PID=$(systemctl show --property MainPID --value devops-api.service)
 sudo kill -9 "$PID" && sleep 4
 sudo systemctl status devops-api.service --no-pager
 journalctl -u devops-api.service -n 8 --no-pager
-
-
-Expected Outcome: `journalctl` logs Main process exited, `code=killed`, `status=9/KILL`, waits `RestartSec=3`, increments the restart counter, and spawns a fresh `Main PID`
 ```
 
+<details>
+<summary><strong>Expected Output</strong> (click to expand)</summary>
+
+```text
+systemd[1]: devops-api.service: Main process exited, code=killed, status=9/KILL
+systemd[1]: devops-api.service: Failed with result 'signal'.
+systemd[1]: devops-api.service: Scheduled restart job, restart counter is at 1.
+systemd[1]: Started devops-api.service - DevOps Lab Node.js API Service.
+node[15088]: devops-api listening on [http://0.0.0.0:8000](http://0.0.0.0:8000) (pid=15088)
+```
+</details>
 ---
 
 ## Step 5: Security Hardening (`systemd` Drop-In Override)

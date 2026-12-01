@@ -145,8 +145,11 @@ PID=$(systemctl show --property MainPID --value devops-api.service)
 sudo kill -9 "$PID" && sleep 4
 sudo systemctl status devops-api.service --no-pager
 journalctl -u devops-api.service -n 8 --no-pager
-```
+
+
 Expected Outcome: `journalctl` logs Main process exited, `code=killed`, `status=9/KILL`, waits `RestartSec=3`, increments the restart counter, and spawns a fresh `Main PID`
+```
+
 ---
 
 ## Step 5: Security Hardening (`systemd` Drop-In Override)

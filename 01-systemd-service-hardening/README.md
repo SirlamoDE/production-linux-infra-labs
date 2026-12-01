@@ -14,6 +14,17 @@ A production-grade Linux DevOps reference documenting how to deploy a Node.js ba
 | **Base Unit File** | `/etc/systemd/system/devops-api.service` | Boot startup, `Restart=always` supervision, and baseline filesystem isolation. |
 | **Hardening Drop-In** | `/etc/systemd/system/devops-api.service.d/hardening.conf` | Kernel, device, capability, and syscall sandboxing (`8.3 EXPOSED` → `2.7 OK`). |
 
+
+## Design & Security Rationale
+
+| Control / Choice | Problem Solved & Attack Surface Mitigated |
+| :--- | :--- |
+| **`appuser` (`uid < 1000`, `/usr/sbin/nologin`)** | Eliminates root execution; prevents interactive SSH/TTY login and ensures compromised app code cannot modify system binaries or other users' files. |
+| **`/usr/local/bin/node` vs `~/.nvm`** | `ProtectHome=true` isolates `/home` from the service namespace. Installing a standalone runtime under `/usr/local/bin` keeps `$PATH` deterministic across reboots without weakening home-directory isolation. |
+| **`Restart=always` + `RestartSec=3`** | Guarantees automatic recovery from unhandled exceptions, OOM kills, or `SIGKILL` crashes while `RestartSec=3` prevents CPU thrashing during rapid failure loops. |
+| **`systemd` Drop-In (`hardening.conf`)** | Keeps custom kernel/syscall restrictions (`CapabilityBoundingSet=`, `SystemCallFilter=@system-service`, `ProtectKernelTunables=true`) modular so upstream unit updates never overwrite security rules. |
+| **`UMask=0077`** | Ensures any runtime logs, sockets, or temporary files created by the service default to owner-only permissions (`0600`/`0700`), preventing world-readable data leaks. |
+
 ---
 
 ## 1. Create the Dedicated Non-Root System User & Directory

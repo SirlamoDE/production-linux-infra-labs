@@ -1,0 +1,12 @@
+[Unit]
+Description=Automated Backup for devops-api
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/usr/bin/flock -n /run/devops-api-backup.lock /usr/local/bin/backup-devops-api.sh
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

@@ -6,4 +6,5 @@ Hands-on reference architectures and automation scripts for deploying, securing,
 | :--- | :--- | :--- |
 | [01 — Non-Root Service Deployment & Sandboxing](./01-systemd-service-hardening/README.md) | Linux Process & Kernel Security | `systemd` drop-ins, `nologin` service accounts, `systemd-analyze security`, `ss`, `jq` |
 | [02 — Reverse Proxy & Perimeter Firewall](./02-nginx-reverse-proxy-ufw/README.md) | Network Security & Ingress | Nginx, loopback binding (`127.0.0.1`), `UFW` |
-| 03 — Automated Backup & Retention Automation *(Next)* | Bash Automation & Disaster Recovery | `bash` (`set -euo pipefail`), `tar`/`pg_dump`, `systemd.timer` |
+| [03 — Automated Backup & Retention Pipeline](./03-bash-backup-systemd-timer/README.md) | Bash Automation & Disaster Recovery | `bash` (`set -euo pipefail`), `tar`, `sha256sum`, `flock`, `systemd.timer` |
+| 04 — Containerization & Compose Hardening *(Next)* | Container Security & Orchestration | Multi-stage `Dockerfile`, non-root user, `docker-compose`, health checks |

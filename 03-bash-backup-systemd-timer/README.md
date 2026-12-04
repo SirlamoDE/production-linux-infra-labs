@@ -18,6 +18,7 @@ systemd.timer (02:00 UTC + 15m jitter) ──▶ systemd.service (Type=oneshot, 
 | **Restricted Backup Permissions (`0750` / `0640`)** | Locks `/var/backups/devops-api` to `root:root` (`0750`), preventing unprivileged local users from reading sensitive `.env` secrets inside archives. |
 | **`flock` Concurrency Lock & I/O Throttling** | Uses `flock -n` to prevent overlapping backup runs and `Nice=10` / `IOSchedulingClass=best-effort` so `tar` compression never starves live `devops-api` or Nginx traffic. |
 | **`systemd.timer` (`Persistent=true`)** | Replaces legacy `cron` with structured `journald` logging, randomized jitter (`15m`), and automatic catch-up execution if the host was powered off. |
+| **Portable Relative Checksums (`cd` subshell)** | Runs `sha256sum` inside a `(cd "${STAGING_DIR}" && ...)` subshell so `.sha256` sidecars record bare filenames rather than ephemeral `/tmp/...` paths, ensuring `sha256sum -c` succeeds after `mv` or off-host restoration. |
 
 ## Step 1: Prepare the Backup Directory & Permissions
 
